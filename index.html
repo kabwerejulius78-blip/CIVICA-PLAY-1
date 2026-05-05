@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CIVICA PLAY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --green-dark:#1B5E20;--green-mid:#2E7D32;--green-light:#43A047;
+  --green-bright:#66BB6A;--green-pale:#A5D6A7;
+  --gold:#D4A017;--gold-light:#F0C75E;--gold-dim:#C4960F;
+  --brown:#5D4037;--brown-light:#8D6E63;
+  --beige:#F5F0E8;--beige-warm:#EDE4D3;--beige-deep:#E0D5C0;
+  --white:#FFFFFF;
+  --text-dark:#2D2520;--text-mid:#5A4E44;--text-muted:#8A7E74;
+  --shadow:rgba(90,78,68,0.12);--shadow-md:rgba(90,78,68,0.18);
+  --pborder:rgba(90,78,68,0.12);
+  --panel-solid:#FFFFFF;
+  --cell-size:34px;
+  --hdr-h:52px;--pad:8px;
+  --grid-h:calc(100vh - var(--hdr-h) - var(--pad)*2 - 8px);
+  --grid-h-s:calc(100dvh - var(--hdr-h) - var(--pad)*2 - 8px);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Outfit',sans-serif;color:var(--text-dark);
+  background:linear-gradient(170deg,var(--white) 0%,var(--beige) 40%,var(--beige-warm) 75%,var(--beige-deep) 100%);
+  background-attachment:fixed;overflow-x:hidden;min-height:100vh;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 15% 25%,rgba(165,214,167,0.15) 0%,transparent 55%),
+             radial-gradient(ellipse at 85% 75%,rgba(240,199,94,0.12) 0%,transparent 50%),
+             radial-gradient(ellipse at 50% 50%,rgba(255,255,255,0.4) 0%,transparent 70%);
+}
+.glitter-c{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.glitter{position:absolute;width:3px;height:3px;border-radius:50%;opacity:0;animation:gF linear infinite}
+@keyframes gF{0%{opacity:0;transform:translateY(100vh) scale(0)}10%{opacity:.5}90%{opacity:.35}100%{opacity:0;transform:translateY(-10vh) scale(1.2)}}
+.confetti-c{position:fixed;inset:0;pointer-events:none;z-index:500;overflow:hidden}
+.confetti{position:absolute;top:-10px;animation:cF linear forwards}
+@keyframes cF{0%{transform:translateY(0) rotate(0) scale(1);opacity:1}100%{transform:translateY(100vh) rotate(720deg) scale(.3);opacity:0}}
+.audio-btn{position:fixed;top:1rem;right:1rem;z-index:600;background:var(--panel-solid);border:1px solid var(--pborder);color:var(--brown-light);width:38px;height:38px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;transition:all .2s;box-shadow:0 2px 10px var(--shadow)}
+.audio-btn:hover{box-shadow:0 4px 16px var(--shadow-md)}
+.audio-btn.muted{color:var(--text-muted)}
+.screen{position:relative;z-index:1;display:none}
+.screen.active{display:flex}
+#homeScreen,#themeScreen{min-height:100vh;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center}
+.home-card{background:var(--panel-solid);border:1px solid var(--pborder);border-radius:24px;padding:2.5rem 2rem;max-width:480px;width:100%;box-shadow:0 20px 60px var(--shadow-md)}
+.home-logo{width:150px;height:auto;margin:0 auto 1rem;border-radius:12px;display:block}
+.home-title{font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;background:linear-gradient(135deg,var(--green-dark),var(--green-mid),var(--gold-dim));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.4rem}
+.home-sub{color:var(--text-mid);font-size:.9rem;font-weight:300;margin-bottom:1.8rem;line-height:1.5}
+.btn-go{background:linear-gradient(135deg,var(--green-mid),var(--green-bright));color:var(--white);border:none;padding:.9rem 2.8rem;border-radius:14px;font-family:'Outfit',sans-serif;font-size:1.1rem;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(46,125,50,0.3);transition:all .3s;position:relative;overflow:hidden}
+.btn-go:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(46,125,50,0.4)}
+.btn-go:active{transform:translateY(0)}
+.btn-go::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(45deg,transparent 40%,rgba(255,255,255,0.2) 50%,transparent 60%);animation:bS 3s ease-in-out infinite}
+@keyframes bS{0%{transform:translateX(-100%) rotate(25deg)}100%{transform:translateX(100%) rotate(25deg)}}
+.theme-hdr{margin-bottom:1.5rem}
+.theme-hdr h2{font-family:'Space Grotesk',sans-serif;font-size:1.8rem;color:var(--green-dark);margin-bottom:.3rem}
+.theme-hdr p{color:var(--text-mid);font-size:.9rem}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;max-width:860px;width:100%}
+.theme-card{background:var(--panel-solid);border:1px solid var(--pborder);border-radius:20px;padding:1.8rem 1.4rem;cursor:pointer;transition:all .3s;text-align:left;position:relative;overflow:hidden;box-shadow:0 4px 20px var(--shadow)}
+.theme-card:hover{transform:translateY(-3px);box-shadow:0 12px 35px var(--shadow-md);border-color:rgba(46,125,50,0.25)}
+.tc-icon{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#fff;margin-bottom:.8rem}
+.tc-icon.c0{background:linear-gradient(135deg,#2E7D32,#66BB6A)}
+.tc-icon.c1{background:linear-gradient(135deg,#1565C0,#42A5F5)}
+.tc-icon.c2{background:linear-gradient(135deg,#E65100,#FF9800)}
+.theme-card h3{font-size:1.1rem;font-weight:700;color:var(--text-dark);margin-bottom:.3rem}
+.theme-card p{font-size:.8rem;color:var(--text-mid);line-height:1.4;margin-bottom:.8rem}
+.tc-meta{display:flex;gap:.8rem;font-size:.75rem;color:var(--text-muted)}
+.tc-meta span{display:flex;align-items:center;gap:.25rem}
+.tc-meta i{font-size:.65rem;color:var(--green-mid)}
+.tc-prog{position:absolute;top:.8rem;right:.8rem;font-size:.65rem;font-weight:700;padding:.15rem .5rem;border-radius:16px;background:var(--beige);color:var(--green-mid);border:1px solid var(--pborder)}
+.tc-wi{font-size:.7rem;color:var(--text-muted);margin-top:.5rem;font-style:italic}
+
+#gameScreen{flex-direction:column;height:100vh;height:100dvh;padding:var(--pad);overflow:hidden}
+.game-hdr{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem;background:var(--panel-solid);border:1px solid var(--pborder);border-radius:12px;padding:.4rem .8rem;height:var(--hdr-h);box-shadow:0 2px 12px var(--shadow)}
+.gh-left{display:flex;align-items:center;gap:.5rem}
+.gh-btn{background:var(--beige);border:1px solid var(--pborder);color:var(--brown);width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;transition:all .2s;flex-shrink:0}
+.gh-btn:hover{background:var(--beige-deep)}
+.gh-info{display:flex;flex-direction:column}
+.gh-lvl{color:var(--green-dark);font-weight:700;font-size:.82rem}
+.gh-cat{color:var(--text-muted);font-size:.6rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.gh-stats{display:flex;gap:.6rem;align-items:center}
+.st{display:flex;align-items:center;gap:.2rem;color:var(--text-mid);font-size:.72rem}
+.st i{color:var(--gold);font-size:.65rem}
+.st-v{font-weight:700;color:var(--text-dark)}
+
+.game-body{flex:1;min-height:0;display:flex;gap:6px;margin-top:6px}
+
+.words-col{width:185px;flex-shrink:0;overflow:hidden}
+.w-panel{background:var(--panel-solid);border:1px solid var(--pborder);border-radius:12px;padding:.5rem;height:100%;display:flex;flex-direction:column;box-shadow:0 2px 12px var(--shadow)}
+.wp-title{font-weight:700;font-size:.75rem;color:var(--green-dark);margin-bottom:.3rem;display:flex;align-items:center;gap:.3rem}
+.wp-title i{color:var(--green-mid);font-size:.65rem}
+.wp-cnt{font-weight:400;font-size:.6rem;color:var(--text-muted);margin-left:auto}
+.wl{display:flex;flex-direction:column;gap:.15rem;overflow-y:auto;flex:1;min-height:0}
+.wi{display:flex;align-items:center;gap:.35rem;padding:.25rem .4rem;border-radius:6px;transition:all .3s;font-size:.73rem;color:var(--text-mid);border-left:3px solid transparent}
+.wi.found{color:var(--text-muted)}
+.wi-chk{width:13px;height:13px;border-radius:50%;border:2px solid var(--beige-deep);display:flex;align-items:center;justify-content:center;font-size:.4rem;color:#fff;opacity:0;transition:all .3s;flex-shrink:0;background:var(--beige-deep)}
+.wi.found .wi-chk{opacity:1;background:var(--green-mid);border-color:var(--green-bright)}
+.wi-txt{flex:1;font-family:'Space Grotesk',sans-serif;font-weight:600}
+.wi.found .wi-txt{text-decoration:line-through;text-decoration-color:var(--green-pale)}
+.wi-new{font-size:.5rem;color:var(--gold);font-weight:700;margin-left:auto;transition:opacity .3s}
+.wi.found .wi-new{opacity:0}
+
+.grid-col{flex:1;min-width:0;overflow:hidden}
+.g-panel{background:var(--panel-solid);border:1px solid var(--pborder);border-radius:12px;padding:6px;height:var(--grid-h);height:var(--grid-h-s);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 2px 12px var(--shadow)}
+.g-scroll{overflow:auto;max-width:100%;max-height:100%;border-radius:4px;-webkit-overflow-scrolling:touch}
+.g-table{border-collapse:collapse;user-select:none;-webkit-user-select:none}
+.g-cell{width:var(--cell-size);height:var(--cell-size);background:var(--beige);border:1px solid var(--beige-deep);text-align:center;vertical-align:middle;font-family:'Space Grotesk',sans-serif;font-size:calc(var(--cell-size)*0.45);font-weight:700;color:var(--text-dark);cursor:pointer;transition:background .12s,transform .12s,box-shadow .12s;position:relative}
+.g-cell:hover{background:var(--beige-warm)}
+.g-cell.sel{background:rgba(212,160,23,0.3);transform:scale(1.1);box-shadow:0 0 12px rgba(212,160,23,0.3);z-index:2}
+.g-cell.ok{color:#fff;box-shadow:0 0 8px rgba(76,175,80,0.2);animation:cOk .5s ease}
+@keyframes cOk{0%{transform:scale(.8);opacity:.5}50%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+
+.vocab-col{width:0;overflow:hidden;flex-shrink:0;transition:width .5s cubic-bezier(.34,1.56,.64,1),opacity .4s;opacity:0}
+.vocab-col.show{width:240px;opacity:1}
+.v-panel{background:var(--panel-solid);border:1px solid var(--pborder);border-radius:12px;padding:.5rem;height:var(--grid-h);height:var(--grid-h-s);min-width:220px;display:flex;flex-direction:column;box-shadow:0 2px 12px var(--shadow)}
+.vp-title{font-weight:700;font-size:.75rem;color:var(--green-dark);margin-bottom:.3rem;display:flex;align-items:center;gap:.3rem}
+.vp-title i{color:var(--green-mid);font-size:.65rem}
+.vp-badge{font-size:.55rem;font-weight:600;padding:.1rem .35rem;border-radius:10px;background:rgba(46,125,50,0.1);color:var(--green-mid);margin-left:.3rem}
+.vl{display:flex;flex-direction:column;gap:.1rem;overflow-y:auto;flex:1;min-height:0}
+.vi{display:flex;align-items:center;gap:.25rem;padding:.25rem .35rem;border-radius:4px;font-size:.7rem;transition:background .2s;animation:vSl .4s ease}
+@keyframes vSl{0%{opacity:0;transform:translateX(20px)}100%{opacity:1;transform:translateX(0)}}
+.vi:hover{background:var(--beige)}
+.vi-en{color:var(--text-dark);font-weight:600;font-family:'Space Grotesk',sans-serif;min-width:65px}
+.vi-ar{color:var(--green-mid);font-size:.5rem}
+.vi-sw{color:var(--gold);font-weight:500}
+.vi.new{background:rgba(46,125,50,0.08);border-left:3px solid var(--green-mid)}
+
+@media(max-width:1000px){
+  .game-body{flex-direction:column;gap:4px}
+  .words-col{width:100%;flex-shrink:0}
+  .w-panel{height:auto;flex:none;padding:.35rem .5rem;flex-direction:column}
+  .wp-title{margin-bottom:.2rem}
+  .wl{flex-direction:row;flex-wrap:wrap;gap:4px;overflow-y:visible;flex:none}
+  .wi{flex:0 0 auto;font-size:.65rem;padding:.15rem .3rem;border-radius:20px;background:var(--beige);border:1px solid var(--pborder);border-left:none}
+  .wi.found{opacity:.5}
+  .wi-chk{width:11px;height:11px;font-size:.35rem}
+  .wi-new{font-size:.45rem}
+  .grid-col{flex:1;min-height:0}
+  .g-panel{height:auto!important;flex:1;min-height:0}
+  .vocab-col.show{width:100%!important;opacity:1;flex-shrink:0}
+  .v-panel{height:auto!important;min-width:0;max-height:110px}
+}
+@media(max-width:600px){
+  :root{--hdr-h:44px;--pad:5px}
+  .home-logo{width:110px}
+  .home-title{font-size:1.5rem}
+  .home-card{padding:1.5rem 1.2rem}
+  .theme-hdr h2{font-size:1.3rem}
+  .theme-grid{grid-template-columns:1fr}
+  .gh-stats{gap:.35rem}.st{font-size:.62rem}
+  .gh-cat{max-width:100px;font-size:.55rem}
+  .gh-lvl{font-size:.75rem}
+  .w-panel{padding:.25rem .4rem}
+  .wl{gap:3px}
+  .wi{font-size:.6rem;padding:.12rem .25rem}
+  .g-panel{padding:4px}
+  .lc-t{font-size:1.15rem}.ms-t{font-size:1.4rem}
+  .pop-card{padding:1.2rem}
+  .v-panel{max-height:90px;padding:.35rem .4rem}
+  .vi{font-size:.63rem;padding:.2rem .3rem}
+}
+@media(max-width:380px){:root{--pad:3px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.pop-ov{position:fixed;inset:0;background:rgba(45,37,32,0.4);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:400;opacity:0;pointer-events:none;transition:opacity .3s}
+.pop-ov.show{opacity:1;pointer-events:auto}
+.pop-card{background:var(--panel-solid);border:1px solid var(--pborder);border-radius:18px;padding:1.6rem;text-align:center;max-width:340px;width:90%;box-shadow:0 25px 60px var(--shadow-md);transform:translateY(20px);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.pop-ov.show .pop-card{transform:translateY(0)}
+.tr-pop{z-index:450}
+.tr-pop .pop-card{border-color:transparent}
+.lc-t{font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:700;color:var(--green-dark);margin-bottom:.3rem}
+.lc-st{font-size:1.5rem;margin-bottom:.5rem;letter-spacing:.2rem}
+.lc-st .s{color:var(--beige-deep)}.lc-st .s.on{color:var(--gold);text-shadow:0 0 10px rgba(240,199,94,0.4)}
+.lc-sc{font-size:.9rem;color:var(--text-mid);margin-bottom:.1rem}
+.lc-wd{font-size:.7rem;color:var(--text-muted);margin-bottom:.3rem}
+.lc-new{font-size:.75rem;color:var(--green-mid);font-weight:600;margin-bottom:.8rem;display:flex;align-items:center;justify-content:center;gap:.25rem}
+.lc-new i{font-size:.65rem}
+.lc-btn{background:linear-gradient(135deg,var(--green-mid),var(--green-bright));color:#fff;border:none;padding:.7rem 2rem;border-radius:11px;font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .3s;box-shadow:0 6px 20px rgba(46,125,50,0.25)}
+.lc-btn:hover{transform:translateY(-2px)}
+.ms-ov{z-index:550;background:radial-gradient(ellipse at center,rgba(27,94,32,0.92),rgba(13,11,10,0.95))}
+.ms-cr{font-size:3rem;color:var(--gold-light);margin-bottom:.5rem;animation:crF 2s ease-in-out infinite}
+@keyframes crF{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+.ms-t{font-family:'Space Grotesk',sans-serif;font-size:1.9rem;font-weight:700;background:linear-gradient(135deg,var(--gold-light),#FFF,var(--gold-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.3rem}
+.ms-s{color:rgba(255,255,255,0.6);font-size:.85rem;margin-bottom:1rem}
+.ms-sc{font-size:1rem;color:var(--green-pale);font-weight:700;margin-bottom:1rem}
+.ms-btn{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--text-dark);border:none;padding:.8rem 2rem;border-radius:13px;font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:all .3s;box-shadow:0 8px 30px rgba(212,160,23,0.4)}
+.ms-btn:hover{transform:translateY(-2px)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.shake{animation:shake .4s ease}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--beige-deep);border-radius:10px}
+</style>
+
+<!-- PWA Meta Tags -->
+<meta name="theme-color" content="#1B5E20">
+<meta name="msapplication-TileColor" content="#1B5E20">
+<meta name="msapplication-TileImage" content="icon-144.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CIVICA PLAY">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="CIVICA PLAY">
+
+<!-- PWA Icons -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+
+<!-- iOS Splash Screen Images (auto-generated by iOS, but we hint sizes) -->
+<link rel="apple-touch-startup-image" href="icon-512.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)">
+
+<!-- Prevent text selection during gameplay on mobile -->
+<style>
+  body { -webkit-tap-highlight-color: transparent; }
+  .g-cell { -webkit-touch-callout: none; }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="glitter-c" id="glitC"></div>
+<button class="audio-btn" id="audBtn" aria-label="Toggle audio"><i class="fas fa-volume-high"></i></button>
+
+<div id="homeScreen" class="screen active">
+  <div class="home-card">
+    <img src="https://z-cdn-media.chatglm.cn/files/068314a1-8f24-458a-89c1-38eb5dfc28bb.png?auth_key=1877830475-b1332e50dd304f048625a496dd81528c-0-c2867e2f46873f67440152ad27d316f0" alt="CEFRESA Logo" class="home-logo">
+    <h1 class="home-title">CEFRESA CROSSWORD</h1>
+    <p class="home-sub">Learn English vocabulary with Swahili translations through an engaging word search adventure. Every level introduces new words.</p>
+    <button class="btn-go" id="startBtn">Start Game</button>
+  </div>
+</div>
+
+<div id="themeScreen" class="screen">
+  <div class="theme-hdr"><h2>Choose a Thematic Area</h2><p>Select a topic to begin your word search challenge</p></div>
+  <div class="theme-grid" id="themeGrid"></div>
+</div>
+
+<div id="gameScreen" class="screen">
+  <header class="game-hdr">
+    <div class="gh-left">
+      <button class="gh-btn" id="backBtn" aria-label="Back"><i class="fas fa-arrow-left"></i></button>
+      <div class="gh-info"><div class="gh-lvl" id="hLvl">Level 1</div><div class="gh-cat" id="hCat">Theme</div></div>
+    </div>
+    <div class="gh-stats">
+      <div class="st"><i class="fas fa-star"></i><span class="st-v" id="dSc">0</span></div>
+      <div class="st"><i class="fas fa-clock"></i><span class="st-v" id="dTm">0:00</span></div>
+      <div class="st"><i class="fas fa-check-circle"></i><span class="st-v" id="dFn">0/0</span></div>
+    </div>
+  </header>
+  <div class="game-body">
+    <div class="words-col"><div class="w-panel"><div class="wp-title"><i class="fas fa-search"></i> Words <span class="wp-cnt" id="wCnt">0/0</span></div><div class="wl" id="wList"></div></div></div>
+    <div class="grid-col"><div class="g-panel" id="gPanel"><div class="g-scroll"><table class="g-table" id="gTable"></table></div></div></div>
+    <div class="vocab-col" id="vCol"><div class="v-panel"><div class="vp-title"><i class="fas fa-book-open"></i> Vocabulary <span class="vp-badge" id="vBadge">0</span></div><div class="vl" id="vList"></div></div></div>
+  </div>
+</div>
+
+<div class="pop-ov tr-pop" id="trPop"><div class="pop-card" id="trCard"></div></div>
+<div class="pop-ov" id="lcPop"><div class="pop-card"><div class="lc-t" id="lcT"></div><div class="lc-st" id="lcS"></div><div class="lc-sc" id="lcSc"></div><div class="lc-wd" id="lcWd"></div><div class="lc-new" id="lcNew"></div><button class="lc-btn" id="lcBtn">Next Level</button></div></div>
+<div class="pop-ov ms-ov" id="msPop"><div class="pop-card"><div class="ms-cr"><i class="fas fa-crown"></i></div><div class="ms-t">CEFRESA MASTER LEGEND</div><p class="ms-s">You have conquered all levels and mastered the complete vocabulary.</p><div class="ms-sc" id="msSc"></div><button class="ms-btn" id="msBtn">Play Again</button></div></div>
+
+<div class="confetti-c" id="confC"></div>
+
+<script>
+/* 10 distinct colors for found words — warm, earthy, vibrant */
+const WCOLORS = [
+  {bg:'linear-gradient(135deg,#2E7D32,#43A047)', border:'#2E7D32', shadow:'rgba(46,125,50,0.35)', light:'#E8F5E9'},
+  {bg:'linear-gradient(135deg,#1565C0,#42A5F5)', border:'#1565C0', shadow:'rgba(21,101,192,0.35)', light:'#E3F2FD'},
+  {bg:'linear-gradient(135deg,#E65100,#FF9800)', border:'#E65100', shadow:'rgba(230,81,0,0.35)',   light:'#FFF3E0'},
+  {bg:'linear-gradient(135deg,#6A1B9A,#AB47BC)', border:'#6A1B9A', shadow:'rgba(106,27,154,0.35)',light:'#F3E5F5'},
+  {bg:'linear-gradient(135deg,#00695C,#26A69A)', border:'#00695C', shadow:'rgba(0,105,92,0.35)',  light:'#E0F2F1'},
+  {bg:'linear-gradient(135deg,#AD1457,#EC407A)', border:'#AD1457', shadow:'rgba(173,20,87,0.35)',light:'#FCE4EC'},
+  {bg:'linear-gradient(135deg,#283593,#5C6BC0)', border:'#283593', shadow:'rgba(40,53,147,0.35)',light:'#E8EAF6'},
+  {bg:'linear-gradient(135deg,#BF360C,#FF7043)', border:'#BF360C', shadow:'rgba(191,54,12,0.35)',light:'#FBE9E7'},
+  {bg:'linear-gradient(135deg,#1B5E20,#4CAF50)', border:'#1B5E20', shadow:'rgba(27,94,32,0.35)', light:'#E8F5E9'},
+  {bg:'linear-gradient(135deg,#F57F17,#FFCA28)', border:'#F57F17', shadow:'rgba(245,127,23,0.35)',light:'#FFFDE7'}
+];
+
+const THEMES=[
+  {id:0,name:"Resilient & Sustainable Livelihood",icon:"fa-seedling",color:"c0",desc:"Discover vocabulary related to farming, ecology, climate adaptation, and food security.",words:[
+    {en:"farming",sw:"kilimo"},{en:"agriculture",sw:"kilimo"},{en:"sustainability",sw:"uendelevu"},
+    {en:"resilience",sw:"ustahimilivu"},{en:"food",sw:"chakula"},{en:"security",sw:"usalama"},
+    {en:"agroecology",sw:"agroekolojia"},{en:"irrigation",sw:"umwagiliaji"},
+    {en:"value",sw:"thamani"},{en:"chains",sw:"minyororo"},{en:"adaptation",sw:"mabadiliko"},
+    {en:"productivity",sw:"uzalishaji"},{en:"soil",sw:"udongo"},{en:"harvest",sw:"mavuno"},
+    {en:"crops",sw:"mazao"},{en:"livestock",sw:"mifugo"},{en:"fertilizer",sw:"mbolea"},
+    {en:"drought",sw:"ukame"},{en:"rainfall",sw:"mvua"},{en:"seeds",sw:"mbegu"},
+    {en:"manure",sw:"samadi"},{en:"tools",sw:"zana"},{en:"cultivation",sw:"kilimo"},
+    {en:"planting",sw:"kupanda"},{en:"compost",sw:"mboji"},{en:"pests",sw:"wadudu"},
+    {en:"weeds",sw:"magugu"},{en:"yield",sw:"mavuno"},{en:"storage",sw:"uhifadhi"},
+    {en:"marketing",sw:"masoko"},{en:"income",sw:"mapato"},{en:"nutrition",sw:"lishe"},
+    {en:"conservation",sw:"uhifadhi"}
+  ]},
+  {id:1,name:"Democratic Governance & Accountability",icon:"fa-landmark",color:"c1",desc:"Explore terms about democracy, elections, leadership, justice, and civic rights.",words:[
+    {en:"democracy",sw:"demokrasia"},{en:"governance",sw:"utawala"},{en:"accountability",sw:"uwajibikaji"},
+    {en:"transparency",sw:"uwazi"},{en:"leadership",sw:"uongozi"},{en:"justice",sw:"haki"},
+    {en:"corruption",sw:"ufisadi"},{en:"civic",sw:"uraia"},{en:"election",sw:"uchaguzi"},
+    {en:"rights",sw:"haki"},{en:"law",sw:"sheria"},{en:"parliament",sw:"bunge"},
+    {en:"voting",sw:"kupiga kura"},{en:"constitution",sw:"katiba"},{en:"freedom",sw:"uhuru"},
+    {en:"equality",sw:"usawa"},{en:"responsibility",sw:"wajibu"},{en:"policy",sw:"sera"},
+    {en:"authority",sw:"mamlaka"},{en:"citizen",sw:"raia"},{en:"participation",sw:"ushiriki"},
+    {en:"integrity",sw:"uadilifu"},{en:"reform",sw:"mageuzi"},{en:"ethics",sw:"maadili"},
+    {en:"debate",sw:"mjadala"},{en:"ballot",sw:"kura"},{en:"institution",sw:"taasisi"},
+    {en:"oversight",sw:"uangalizi"},{en:"fairness",sw:"haki"},{en:"trust",sw:"imani"},
+    {en:"campaign",sw:"kampeni"}
+  ]},
+  {id:2,name:"Peacebuilding & Wellbeing",icon:"fa-dove",color:"c2",desc:"Learn words about peace, unity, dialogue, mental health, and community resilience.",words:[
+    {en:"peace",sw:"amani"},{en:"unity",sw:"umoja"},{en:"reconciliation",sw:"maridhiano"},
+    {en:"harmony",sw:"maelewano"},{en:"wellbeing",sw:"ustawi"},{en:"mediation",sw:"upatanishi"},
+    {en:"conflict",sw:"mgogoro"},{en:"stability",sw:"utulivu"},{en:"healing",sw:"uponyaji"},
+    {en:"trust",sw:"imani"},{en:"cooperation",sw:"ushirikiano"},{en:"forgiveness",sw:"msamaha"},
+    {en:"safety",sw:"usalama"},{en:"dialogue",sw:"mazungumzo"},{en:"tolerance",sw:"uvumilivu"},
+    {en:"respect",sw:"heshima"},{en:"dignity",sw:"utu"},{en:"calm",sw:"utulivu"},
+    {en:"support",sw:"msaada"},{en:"justice",sw:"haki"},{en:"empathy",sw:"huruma"},
+    {en:"solidarity",sw:"mshikamano"},{en:"negotiation",sw:"majadiliano"},
+    {en:"community",sw:"jamii"},{en:"mental",sw:"akili"},{en:"health",sw:"afya"},
+    {en:"recovery",sw:"kupona"},{en:"trauma",sw:"msongo"},{en:"counselling",sw:"ushauri"},
+    {en:"understanding",sw:"uelewa"},{en:"acceptance",sw:"kukubali"}
+  ]}
+];
+THEMES.forEach(t=>{t.safe=t.words.filter(w=>!w.en.includes(' ')&&w.en.length<=13)});
+const DIRS=[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
+const MSGS=["Excellent find!","Brilliant!","Well done!","You got it!","Amazing!","Keep going!","Superb!","Outstanding!","Fantastic!","Nailed it!"];
+const EMO=["🌿","✨","🎯","💡","⭐","🏆","📚","🌟"];
+const MW=6,LPT=20;
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=0|Math.random()*(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function ri(a,b){return a+0|Math.random()*(b-a+1)}
+function ft(s){return(0|s/60)+':'+(s%60<10?'0':'')+s%60}
+const $=id=>document.getElementById(id);
+function showScr(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+function showP(id){$(id).classList.add('show')}function hideP(id){$(id).classList.remove('show')}
+
+let ax=null,bg=null,mut=false;
+function initA(){if(ax)return;try{ax=new(window.AudioContext||window.webkitAudioContext)();bg=ax.createGain();bg.gain.value=mut?0:.015;bg.connect(ax.destination);const ns=[130.81,146.83,155.56,130.81,0,130.81,146.83,174.61,0,155.56,130.81,146.83,0,130.81,0,174.61];ns.forEach(f=>{if(!f)return;try{const o=ax.createOscillator(),g=ax.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=0;o.connect(g);g.connect(bg);o.start();const ms=ns.length*350;const tk=()=>{try{const t=ax.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+.25)}catch(e){}};tk();setInterval(tk,ms)}catch(e){}})}catch(e){}}
+function ps(f,tp,d,v){if(!ax||mut)return;try{if(ax.state==='suspended')ax.resume();const o=ax.createOscillator(),g=ax.createGain();o.type=tp;o.frequency.value=f;g.gain.setValueAtTime(v,ax.currentTime);g.gain.exponentialRampToValueAtTime(.001,ax.currentTime+d);o.connect(g);g.connect(ax.destination);o.start();o.stop(ax.currentTime+d)}catch(e){}}
+function sTap(){ps(880,'sine',.08,.1)}function sOk(){[523.25,659.25,783.99].forEach((f,i)=>setTimeout(()=>ps(f,'sine',.35,.15),i*110))}function sBad(){ps(180,'sawtooth',.25,.06)}function sWin(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>setTimeout(()=>ps(f,'sine',.6,.2),i*140))}
+
+(function(){const c=$('glitC');for(let i=0;i<12;i++){const g=document.createElement('div');g.className='glitter';g.style.left=Math.random()*100+'%';g.style.animationDuration=(6+Math.random()*8)+'s';g.style.animationDelay=Math.random()*8+'s';g.style.width=g.style.height=(2+Math.random()*3)+'px';g.style.background=Math.random()>.5?'var(--gold-light)':'var(--green-pale)';c.appendChild(g)}})();
+function conf(n){const c=$('confC'),cls=['#66BB6A','#A5D6A7','#F0C75E','#D4A017','#2E7D32','#76FF03'];for(let i=0;i<n;i++){const p=document.createElement('div');p.className='confetti';p.style.left=Math.random()*100+'%';p.style.background=cls[0|Math.random()*cls.length];p.style.width=(5+Math.random()*8)+'px';p.style.height=(5+Math.random()*8)+'px';p.style.borderRadius=Math.random()>.5?'50%':'2px';p.style.animationDuration=(1.5+Math.random()*2)+'s';p.style.animationDelay=Math.random()*.5+'s';c.appendChild(p);setTimeout(()=>p.remove(),4000)}}
+
+let S={tid:-1,lv:1,sc:0,grid:[],rows:0,cols:0,pls:[],found:new Set(),sel:false,st:null,cells:[],tm:0,tI:null,learned:[],vOpen:false,usedWords:{},colorIdx:0};
+function save(){try{localStorage.setItem('cL',S.lv);localStorage.setItem('cS',S.sc);localStorage.setItem('cT',S.tid);localStorage.setItem('cW',JSON.stringify(S.learned));const su={};for(const k in S.usedWords)su[k]=[...S.usedWords[k]];localStorage.setItem('cU',JSON.stringify(su))}catch(e){}}
+function load(){try{const l=localStorage.getItem('cL');if(l)S.lv=+l;const s=localStorage.getItem('cS');if(s)S.sc=+s;const t=localStorage.getItem('cT');if(t)S.tid=+t;const w=localStorage.getItem('cW');if(w)S.learned=JSON.parse(w)||[];const u=localStorage.getItem('cU');if(u){const p=JSON.parse(u)||{};for(const k in p)S.usedWords[k]=new Set(p[k])}}catch(e){}}
+
+function buildThemes(){
+  const g=$('themeGrid');g.innerHTML='';load();
+  THEMES.forEach(t=>{
+    const d=document.createElement('div');d.className='theme-card';
+    const done=Math.min(S.lv,LPT)-1,pct=done>0?Math.round(done/LPT*100):0;
+    const usedSet=S.usedWords[t.id]||new Set(),rem=t.safe.length-usedSet.size;
+    d.innerHTML=`<div class="tc-prog">${pct>0?pct+'%':'New'}</div><div class="tc-icon ${t.color}"><i class="fas ${t.icon}"></i></div><h3>${t.name}</h3><p>${t.desc}</p><div class="tc-meta"><span><i class="fas fa-book"></i> ${t.safe.length} words</span><span><i class="fas fa-layer-group"></i> ${LPT} levels</span></div><div class="tc-wi"><i class="fas fa-sparkles" style="color:var(--gold);font-size:.55rem"></i> ${rem} new words remaining</div>`;
+    d.addEventListener('click',()=>{initA();S.tid=t.id;S.lv=1;S.vOpen=false;save();startLv(1);showScr('gameScreen')});
+    g.appendChild(d);
+  });
+}
+
+function getW(tid,lv){
+  const pool=THEMES[tid].safe,used=S.usedWords[tid]||new Set();
+  let available=pool.filter(w=>!used.has(w.en));
+  if(!available.length){S.usedWords[tid]=new Set();available=[...pool]}
+  let source=available.length>=MW?available:[...available,...pool.filter(w=>used.has(w.en))];
+  const sorted=[...source].sort((a,b)=>a.en.length-b.en.length);
+  const ph=0|((lv-1)/7);let sub;
+  if(ph===0)sub=sorted.slice(0,Math.ceil(sorted.length*.4));
+  else if(ph===1)sub=sorted.slice(0,Math.ceil(sorted.length*.75));
+  else sub=[...sorted];
+  shuf(sub);const picked=sub.slice(0,Math.min(MW,sub.length));
+  if(!S.usedWords[tid])S.usedWords[tid]=new Set();
+  picked.forEach(w=>S.usedWords[tid].add(w.en));
+  return picked;
+}
+
+function mkGrid(words){
+  if(!words.length)return{grid:[[],],rows:0,cols:0,pls:[]};
+  const ml=Math.max(...words.map(w=>w.en.length));
+  const cols=Math.max(ml+3,8,Math.min(18,ml+ri(2,4)));
+  const rows=Math.max(ml+3,8,Math.min(18,ml+ri(2,4)));
+  const g=Array.from({length:rows},()=>Array(cols).fill(''));
+  const pls=[];const sorted=[...words].sort((a,b)=>b.en.length-a.en.length);
+  for(const wo of sorted){
+    const w=wo.en;let placed=false;const dirs=shuf([...DIRS]);
+    for(let att=0;att<400&&!placed;att++){
+      const[dr,dc]=dirs[att%8];if(!dr&&!dc)continue;
+      let rM=0,rX=rows-1,cM=0,cX=cols-1;
+      if(dr===-1)rM=w.length-1;if(dr===1)rX=rows-w.length;
+      if(dc===-1)cM=w.length-1;if(dc===1)cX=cols-w.length;
+      if(rM>rX||cM>cX)continue;
+      const r=ri(rM,rX),c=ri(cM,cX);let ok=true;const cells=[];
+      for(let i=0;i<w.length;i++){const nr=r+i*dr,nc=c+i*dc;if(nr<0||nr>=rows||nc<0||nc>=cols){ok=false;break}if(g[nr][nc]!==''&&g[nr][nc]!==w[i]){ok=false;break}cells.push({r:nr,c:nc})}
+      if(ok){for(let i=0;i<w.length;i++)g[cells[i].r][cells[i].c]=w[i];pls.push({word:w,sw:wo.sw,cells,colorIdx:0});placed=true}
+    }
+  }
+  const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(g[r][c]==='')g[r][c]=ABC[0|Math.random()*26];
+  return{grid:g,rows,cols,pls};
+}
+
+function calcSz(){
+  const p=$('gPanel');if(!p||!S.rows)return 34;
+  const pw=p.clientWidth-12,ph=p.clientHeight-12;
+  if(pw<=0||ph<=0)return 34;
+  return Math.max(18,Math.min(42,Math.floor(pw/S.cols),Math.floor(ph/S.rows)));
+}
+function rGrid(){
+  const sz=calcSz();document.documentElement.style.setProperty('--cell-size',sz+'px');
+  const t=$('gTable');t.innerHTML='';
+  for(let r=0;r<S.rows;r++){const tr=document.createElement('tr');for(let c=0;c<S.cols;c++){const td=document.createElement('td');td.className='g-cell';td.textContent=S.grid[r][c];td.dataset.r=r;td.dataset.c=c;tr.appendChild(td)}t.appendChild(tr)}
+}
+function rWords(){
+  const l=$('wList');l.innerHTML='';
+  S.pls.forEach(p=>{
+    const d=document.createElement('div');d.className='wi';d.id='w_'+p.word;
+    const isN=!S.learned.includes(p.word);
+    d.innerHTML='<span class="wi-chk"><i class="fas fa-check"></i></span><span class="wi-txt">'+p.word.toUpperCase()+'</span>'+(isN?'<span class="wi-new">NEW</span>':'');
+    l.appendChild(d);
+  });
+  $('wCnt').textContent='0/'+S.pls.length;
+}
+function addVocab(word,sw,isNew){
+  if(!S.vOpen){S.vOpen=true;$('vCol').classList.add('show')}
+  $('vBadge').textContent=S.learned.length;
+  const l=$('vList'),d=document.createElement('div');d.className='vi'+(isNew?' new':'');
+  d.innerHTML='<span class="vi-en">'+word+'</span><span class="vi-ar"><i class="fas fa-arrow-right"></i></span><span class="vi-sw">'+sw+'</span>';
+  if(isNew)setTimeout(()=>d.classList.remove('new'),600);
+  l.prepend(d);l.scrollTop=0;
+}
+function restoreVocab(){
+  $('vList').innerHTML='';
+  if(!S.learned.length){S.vOpen=false;$('vCol').classList.remove('show');return}
+  S.vOpen=true;$('vCol').classList.add('show');$('vBadge').textContent=S.learned.length;
+  const tw=THEMES[S.tid].words,inT=S.learned.filter(w=>tw.some(t=>t.en===w)),l=$('vList');
+  [...inT].reverse().forEach(w=>{const f=tw.find(t=>t.en===w);if(f){const d=document.createElement('div');d.className='vi';d.innerHTML='<span class="vi-en">'+f.en+'</span><span class="vi-ar"><i class="fas fa-arrow-right"></i></span><span class="vi-sw">'+f.sw+'</span>';l.appendChild(d)}});
+}
+
+/* Apply a unique color to a found word's cells, word list item, and vocab entry */
+function applyWordColor(pl,idx){
+  const c=WCOLORS[idx%WCOLORS.length];
+  /* Color grid cells */
+  pl.cells.forEach(({r:cr,c:cc})=>{
+    const el=document.querySelector('.g-cell[data-r="'+cr+'"][data-c="'+cc+'"]');
+    if(el){
+      el.style.background=c.bg;
+      el.style.borderColor=c.border;
+      el.style.boxShadow='0 0 8px '+c.shadow;
+      el.style.color='#fff';
+    }
+  });
+  /* Color word list item */
+  const wi=document.getElementById('w_'+pl.word);
+  if(wi){
+    wi.style.borderLeftColor=c.border;
+    wi.style.background=c.light;
+    wi.style.color=c.border;
+  }
+}
+
+function cel(r,c){return document.querySelector('.g-cell[data-r="'+r+'"][data-c="'+c+'"]')}
+function clrS(){S.cells.forEach(({r,c})=>{const e=cel(r,c);if(e)e.classList.remove('sel')});S.cells=[]}
+function ln(r1,c1,r2,c2){const dr=Math.sign(r2-r1),dc=Math.sign(c2-c1),rd=Math.abs(r2-r1),cd=Math.abs(c2-c1);if(rd&&cd&&rd!==cd)return[];const n=Math.max(rd,cd),cs=[];for(let i=0;i<=n;i++)cs.push({r:r1+i*dr,c:c1+i*dc});return cs}
+function onD(r,c){if(S.found.size>=S.pls.length)return;sTap();S.sel=true;S.st={r,c};S.cells=[{r,c}];const e=cel(r,c);if(e)e.classList.add('sel')}
+function onM(r,c){if(!S.sel||!S.st)return;const cs=ln(S.st.r,S.st.c,r,c);if(!cs.length)return;clrS();S.cells=cs;cs.forEach(({r:cr,c:cc})=>{const e=cel(cr,cc);if(e)e.classList.add('sel')})}
+function onU(){if(!S.sel)return;S.sel=false;if(S.cells.length<2){clrS();return}chk()}
+function chk(){const txt=S.cells.map(({r,c})=>S.grid[r][c]).join(''),rev=txt.split('').reverse().join('');let m=null;for(const p of S.pls){if(S.found.has(p.word))continue;if(txt===p.word||rev===p.word){m=p;break}}m?onOk(m):onBad()}
+
+function onOk(p){
+  sOk();
+  /* Assign color */
+  const ci=S.colorIdx;
+  p.colorIdx=ci;
+  S.colorIdx=(ci+1)%WCOLORS.length;
+
+  p.cells.forEach(({r,c},i)=>{
+    const e=cel(r,c);if(e){e.classList.remove('sel');setTimeout(()=>{e.classList.add('ok');applyWordColor(p,ci)},i*60)}
+  });
+  S.found.add(p.word);
+  const wi=$('w_'+p.word);if(wi)wi.classList.add('found');
+  S.sc+=10;$('dSc').textContent=S.sc;$('dFn').textContent=S.found.size+'/'+S.pls.length;$('wCnt').textContent=S.found.size+'/'+S.pls.length;
+  const isN=!S.learned.includes(p.word);if(isN){S.learned.push(p.word);save()}
+  addVocab(p.word,p.sw,isN);
+  showTr(p,ci);
+  S.cells=[];
+  if(S.found.size>=S.pls.length)setTimeout(lvDone,1600);
+}
+function onBad(){sBad();$('gPanel').classList.add('shake');setTimeout(()=>$('gPanel').classList.remove('shake'),400);clrS()}
+
+/* Translation popup now shows with the word's assigned color */
+function showTr(p,ci){
+  const c=WCOLORS[ci%WCOLORS.length];
+  const card=$('trCard');
+  card.style.background=c.bg;
+  card.style.borderColor=c.border;
+  card.style.boxShadow='0 20px 60px '+c.shadow;
+  card.innerHTML='<div class="tr-em">'+EMO[0|Math.random()*EMO.length]+'</div><div class="tr-wd" style="color:#fff">'+p.word.toUpperCase()+'</div><div class="tr-sw" style="color:'+c.light+'">'+p.sw+'</div><div class="tr-ms" style="color:rgba(255,255,255,0.7)">'+MSGS[0|Math.random()*MSGS.length]+'</div>';
+  showP('trPop');setTimeout(()=>hideP('trPop'),1400);
+}
+
+function lvDone(){
+  clearInterval(S.tI);sWin();conf(80);const stars=S.tm<25?3:S.tm<50?2:1;
+  $('lcT').textContent='Level '+S.lv+' Complete';const st=$('lcS');st.innerHTML='';
+  for(let i=0;i<3;i++){const s=document.createElement('span');s.className='s'+(i<stars?' on':'');s.innerHTML='<i class="fas fa-star"></i>';st.appendChild(s)}
+  $('lcSc').textContent='Score: '+S.sc;$('lcWd').textContent=S.found.size+' words found in '+ft(S.tm);
+  const usedSet=S.usedWords[S.tid]||new Set(),rem=THEMES[S.tid].safe.length-usedSet.size,ne=$('lcNew');
+  ne.innerHTML=rem>0?'<i class="fas fa-book-open"></i> '+rem+' new words remaining':'<i class="fas fa-trophy"></i> All words explored!';ne.style.display='flex';
+  const btn=$('lcBtn');
+  if(S.lv>=LPT){btn.textContent='Back to Themes';btn.onclick=()=>{hideP('lcPop');S.lv=1;save();showScr('themeScreen');buildThemes()}}
+  else{btn.textContent='Next Level';btn.onclick=()=>{hideP('lcPop');nxtLv()}}
+  showP('lcPop');
+}
+function showMs(){sWin();conf(120);setTimeout(()=>conf(80),500);$('msSc').textContent='Final Score: '+S.sc;showP('msPop')}
+
+function startT(){S.tm=0;clearInterval(S.tI);$('dTm').textContent='0:00';S.tI=setInterval(()=>{S.tm++;$('dTm').textContent=ft(S.tm)},1000)}
+function startLv(lv){
+  S.lv=lv;S.found=new Set();S.sel=false;S.st=null;S.cells=[];S.colorIdx=0;
+  restoreVocab();
+  const words=getW(S.tid,lv);
+  if(!words.length){if(lv<LPT)startLv(lv+1);else showMs();return}
+  let{grid,rows,cols,pls}=mkGrid(words);let att=0;
+  while(!pls.length&&att<5){({grid,rows,cols,pls}=mkGrid(words));att++}
+  if(!pls.length){if(lv<LPT)startLv(lv+1);else showMs();return}
+  S.grid=grid;S.rows=rows;S.cols=cols;S.pls=pls;
+  $('hLvl').textContent='Level '+lv;$('hCat').textContent=THEMES[S.tid].name;
+  $('dSc').textContent=S.sc;$('dFn').textContent='0/'+pls.length;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{rGrid();rWords();startT();save()}));
+}
+function nxtLv(){if(S.lv<LPT){S.lv++;startLv(S.lv)}}
+
+ $('startBtn').addEventListener('click',()=>{showScr('themeScreen');buildThemes()});
+ $('gTable').addEventListener('mousedown',e=>{const t=e.target.closest('.g-cell');if(t)onD(+t.dataset.r,+t.dataset.c)});
+ $('gTable').addEventListener('mouseover',e=>{const t=e.target.closest('.g-cell');if(t)onM(+t.dataset.r,+t.dataset.c)});
+document.addEventListener('mouseup',onU);
+ $('gTable').addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0],el=document.elementFromPoint(t.clientX,t.clientY);if(el&&el.classList.contains('g-cell'))onD(+el.dataset.r,+el.dataset.c)},{passive:false});
+ $('gTable').addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0],el=document.elementFromPoint(t.clientX,t.clientY);if(el&&el.classList.contains('g-cell'))onM(+el.dataset.r,+el.dataset.c)},{passive:false});
+ $('gTable').addEventListener('touchend',e=>{e.preventDefault();onU()},{passive:false});
+ $('backBtn').addEventListener('click',()=>{clearInterval(S.tI);save();showScr('themeScreen');buildThemes()});
+ $('audBtn').addEventListener('click',function(){mut=!mut;this.classList.toggle('muted',mut);this.innerHTML=mut?'<i class="fas fa-volume-xmark"></i>':'<i class="fas fa-volume-high"></i>';if(bg)bg.gain.value=mut?0:.015});
+ $('msBtn').addEventListener('click',()=>{hideP('msPop');S.lv=1;S.sc=0;S.learned=[];S.vOpen=false;S.usedWords={};try{localStorage.removeItem('cL');localStorage.removeItem('cS');localStorage.removeItem('cW');localStorage.removeItem('cU')}catch(e){}showScr('themeScreen');buildThemes()});
+let rT;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(S.grid.length)rGrid()},200)});
+</script>
+
+<!-- PWA Service Worker Registration & Install Prompt -->
+<script>
+  // Register Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js')
+        .then((registration) => {
+          console.log('SW registered:', registration.scope);
+        })
+        .catch((error) => {
+          console.log('SW registration failed:', error);
+        });
+    });
+  }
+
+  // Handle "Add to Home Screen" prompt for Android
+  let deferredPrompt = null;
+  const installBtn = document.createElement('button');
+  let installOverlay = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallPrompt();
+  });
+
+  function showInstallPrompt() {
+    if (document.getElementById('pwa-install-overlay')) return;
+
+    installOverlay = document.createElement('div');
+    installOverlay.id = 'pwa-install-overlay';
+    installOverlay.innerHTML = `
+      <div id="pwa-install-card">
+        <img src="icon-192.png" alt="CIVICA PLAY" style="width:64px;height:64px;border-radius:16px;margin-bottom:12px;">
+        <h3 style="margin:0 0 6px 0;font-family:'Space Grotesk',sans-serif;color:var(--green-dark);font-size:1.1rem;">Install CIVICA PLAY</h3>
+        <p style="margin:0 0 16px 0;color:var(--text-mid);font-size:.85rem;line-height:1.4;">Add this word search game to your home screen for quick offline access!</p>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button id="pwa-install-btn" style="background:linear-gradient(135deg,var(--green-mid),var(--green-bright));color:#fff;border:none;padding:.6rem 1.4rem;border-radius:10px;font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(46,125,50,0.3);">Install App</button>
+          <button id="pwa-dismiss-btn" style="background:var(--beige);color:var(--text-mid);border:1px solid var(--pborder);padding:.6rem 1.2rem;border-radius:10px;font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;">Later</button>
+        </div>
+      </div>
+    `;
+
+    const style = document.createElement('style');
+    style.textContent = `
+      #pwa-install-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(45,37,32,0.5);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        animation: fadeIn 0.3s ease;
+      }
+      #pwa-install-card {
+        background: var(--panel-solid);
+        border: 1px solid var(--pborder);
+        border-radius: 20px;
+        padding: 1.8rem 1.4rem;
+        text-align: center;
+        max-width: 320px;
+        width: 90%;
+        box-shadow: 0 25px 60px var(--shadow-md);
+        animation: slideUp 0.4s cubic-bezier(.34,1.56,.64,1);
+      }
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    `;
+
+    document.head.appendChild(style);
+    document.body.appendChild(installOverlay);
+
+    document.getElementById('pwa-install-btn').addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          console.log('User installed PWA');
+        }
+        deferredPrompt = null;
+      }
+      installOverlay.remove();
+    });
+
+    document.getElementById('pwa-dismiss-btn').addEventListener('click', () => {
+      installOverlay.remove();
+      // Remember dismissal for 3 days
+      try { localStorage.setItem('pwaDismissed', Date.now().toString()); } catch(e) {}
+    });
+  }
+
+  // Show install prompt again after 3 days if dismissed
+  window.addEventListener('load', () => {
+    try {
+      const dismissed = localStorage.getItem('pwaDismissed');
+      if (dismissed && (Date.now() - parseInt(dismissed)) > 3 * 24 * 60 * 60 * 1000) {
+        localStorage.removeItem('pwaDismissed');
+      }
+    } catch(e) {}
+  });
+
+  // Detect if app is installed (standalone mode)
+  if (window.matchMedia('(display-mode: standalone)').matches || 
+      window.navigator.standalone === true) {
+    document.body.classList.add('pwa-standalone');
+  }
+</script>
+</body>
+</html>
